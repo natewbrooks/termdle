@@ -84,6 +84,7 @@ public class Termdle {
 			for(int i = 0; i < boardColors[0].length; i++) {
 				boardColors[j][i] = backgroundColor;
 				boardChars[j][i] = "";
+				panels[j][i].drawBox();
 			}
 		}
 	}
