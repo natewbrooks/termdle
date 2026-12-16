@@ -76,7 +76,8 @@ public class UserInterface {
 		JPanel text = new JPanel();
 		text.setBackground(Termdle.backgroundColor);
 
-		JPanel x = new JPanel();
+		// centers the streak between the title and the board
+		JPanel x = new JPanel(new GridBagLayout());
 		x.setBackground(Termdle.backgroundColor);
 
 		JLabel label = new JLabel("Termdle");
