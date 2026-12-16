@@ -1,5 +1,7 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.HashMap;
 
 public class UserInterface {
@@ -15,6 +17,8 @@ public class UserInterface {
 	public void createGUI() {
 		JFrame frame = new JFrame("Termdle");
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		// the web page turns this on to hide the title bar
+		frame.setUndecorated(Boolean.getBoolean("termdle.web"));
 		frame.setLayout(new GridBagLayout());
 		frame.getContentPane().setBackground(Termdle.backgroundColor);
 
@@ -122,14 +126,17 @@ public class UserInterface {
 
 class Panel extends JPanel {
 	JLabel x = new JLabel("");
+	Color color = Termdle.backgroundColor;
+	double fill = 1; // how much of the box is colored in, 0 to 1
 
 	public Panel() {
+		setBackground(Termdle.backgroundColor);
 		setBorder(BorderFactory.createLineBorder(Color.WHITE));
-		setLayout(new FlowLayout());
+		setLayout(new GridBagLayout()); // centers the letter
 		x.setForeground(Termdle.textColor);
 		x.setFont(new Font(Termdle.fontName, Font.BOLD, 30));
 
-		add(x,SwingConstants.CENTER);
+		add(x);
 
 		this.addKeyListener(new MyKeyListener());
 		this.setFocusable(true);
@@ -144,7 +151,8 @@ class Panel extends JPanel {
 		for(int j = 0; j < Termdle.numRows; j++) {
 			for(int i = 0; i < 5; i++) {
 				if(Termdle.panels[j][i] == this) {
-					setBackground(Termdle.boardColors[j][i]);
+					color = Termdle.boardColors[j][i];
+					fill = 1;
 					x.setText(Termdle.boardChars[j][i]);
 				}
 			}
@@ -152,8 +160,40 @@ class Panel extends JPanel {
 		repaint();
 	}
 	
-	public void checkCorrectLetters(String guess) {
+	public void paintComponent(Graphics g) {
+		super.paintComponent(g);
+		g.setColor(color);
+		g.fillRect(0, 0, (int) (getWidth()*fill), getHeight());
+	}
 
+	// color in a row from left to right, one box after another
+	public void fillRow(int row) {
+		Panel[] boxes = Termdle.panels[row];
+		for(int i = 0; i < 5; i++) {
+			boxes[i].drawBox();
+			boxes[i].fill = 0;
+		}
+
+		long start = System.currentTimeMillis();
+		Timer timer = new Timer(15, null);
+		timer.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				// 200ms per box
+				double filled = (System.currentTimeMillis()-start)/200.0;
+				for(int i = 0; i < 5; i++) {
+					boxes[i].fill = Math.max(0, Math.min(1, filled-i));
+					boxes[i].repaint();
+				}
+				if(filled >= 5) {
+					timer.stop();
+				}
+			}
+		});
+		timer.start();
+	}
+
+	public void checkCorrectLetters(String guess) {
+		int row = Termdle.guessCount;
 		HashMap<Character, Integer> letterCount = new HashMap<Character, Integer>();
 
 		for(char c : Termdle.wordToGuess.toCharArray()) {
@@ -164,52 +204,37 @@ class Panel extends JPanel {
 			}
 		}
 
+		// greens first so they use up their letters before any oranges
 		for(int i = 0; i < 5; i++) {
-			String letter = guess.substring(i,i+1);
-			char c = letter.charAt(0);
-			int numOfCharInGuess = 0;
-
-			for(char t : guess.toCharArray()) {
-				if(t == c) {
-					numOfCharInGuess++;
-				}
-			}
-
-			if(letter.equals(Termdle.wordToGuess.substring(i,i+1))) {
-				//set box to green
+			char c = guess.charAt(i);
+			if(c == Termdle.wordToGuess.charAt(i)) {
 				letterCount.put(c, letterCount.get(c)-1);
-				Termdle.boardColors[Termdle.guessCount][i] = Termdle.correctLetterPlacementColor;
+				Termdle.boardColors[row][i] = Termdle.correctLetterPlacementColor;
 				Termdle.keyboardColors.put(c, Termdle.correctLetterPlacementColor);
-			} else if (Termdle.wordToGuess.contains(letter) && letterCount.get(c) > 0) {
-				// set box to orange
-				// check if theres a green infront
-				boolean pass = true;
-				if(numOfCharInGuess > 1 && letterCount.get(c) == 1) {
-					for(int m = i; m < 5; m++) {
-						System.out.println(guess.substring(i, i+1) + " : " + Termdle.wordToGuess.substring(m,m+1));
-						if(guess.substring(i, i+1).equals(Termdle.wordToGuess.substring(m,m+1))) {
-							numOfCharInGuess--;
-							Termdle.boardColors[Termdle.guessCount][i] = Termdle.missedLetterColor;
-							pass = false;
-						}
-					}					
-				}
-
-				if(pass) {
-					letterCount.put(c, letterCount.get(c)-1);
-					Termdle.boardColors[Termdle.guessCount][i] = Termdle.correctLetterColor;
-					if(Termdle.keyboardColors.get(c) != Termdle.correctLetterPlacementColor) {
-						Termdle.keyboardColors.put(c, Termdle.correctLetterColor);
-					}
-				}
-				
-			} else {
-				Termdle.boardColors[Termdle.guessCount][i] = Termdle.missedLetterColor;
-				Termdle.keyboardColors.put(c, Termdle.missedLetterColor);
-				Termdle.keyboardColors.put(c, Termdle.missedLetterColor);
 			}
-			Termdle.panels[Termdle.guessCount][i].drawBox();
 		}
+
+		for(int i = 0; i < 5; i++) {
+			char c = guess.charAt(i);
+			if(c == Termdle.wordToGuess.charAt(i)) continue;
+
+			if(letterCount.containsKey(c) && letterCount.get(c) > 0) {
+				// set box to orange
+				letterCount.put(c, letterCount.get(c)-1);
+				Termdle.boardColors[row][i] = Termdle.correctLetterColor;
+				if(Termdle.keyboardColors.get(c) != Termdle.correctLetterPlacementColor) {
+					Termdle.keyboardColors.put(c, Termdle.correctLetterColor);
+				}
+			} else {
+				Termdle.boardColors[row][i] = Termdle.missedLetterColor;
+				// a key keeps its color if the letter is in the word
+				if(Termdle.keyboardColors.get(c) != Termdle.correctLetterPlacementColor && Termdle.keyboardColors.get(c) != Termdle.correctLetterColor) {
+					Termdle.keyboardColors.put(c, Termdle.missedLetterColor);
+				}
+			}
+		}
+
+		fillRow(row);
 	}
 
 	public void Type() {
@@ -231,10 +256,10 @@ class Key extends JPanel {
 
 	public Key() {
 		setBorder(BorderFactory.createLineBorder(Color.WHITE));
-		setLayout(new FlowLayout());
+		setLayout(new GridBagLayout()); // centers the letter
 		x.setForeground(Termdle.textColor);
 		x.setFont(new Font(Termdle.fontName, Font.BOLD, 15));
-		add(x,SwingConstants.CENTER);
+		add(x);
 
 		this.addKeyListener(new MyKeyListener());
 		this.setFocusable(true);

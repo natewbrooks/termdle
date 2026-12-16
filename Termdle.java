@@ -229,6 +229,7 @@ public class Termdle {
 			put('n', backgroundColor);
 			put('m', backgroundColor);
 		}};
+		UpdateKeyboard();
 	}
 
 	public static void PrintGameResults() {
