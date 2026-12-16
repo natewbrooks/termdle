@@ -50,6 +50,7 @@ public class UserInterface {
 			Termdle.keys[h] = k;
 
 			k.x.setText(Termdle.keyboardColors.keySet().toArray()[h].toString());
+			k.drawBox();
 			keyboard.add(k,c);
 		}
 
@@ -139,11 +140,6 @@ class Panel extends JPanel {
 		return new Dimension(60,60);
 	}
 	
-	public void paintComponent(Graphics g) {
-		super.paintComponent(g);
-		drawBox();
-	}
-
 	public void drawBox() {
 		for(int j = 0; j < Termdle.numRows; j++) {
 			for(int i = 0; i < 5; i++) {
@@ -212,9 +208,8 @@ class Panel extends JPanel {
 				Termdle.keyboardColors.put(c, Termdle.missedLetterColor);
 				Termdle.keyboardColors.put(c, Termdle.missedLetterColor);
 			}
+			Termdle.panels[Termdle.guessCount][i].drawBox();
 		}
-		
-		this.repaint();
 	}
 
 	public void Type() {
@@ -224,9 +219,8 @@ class Panel extends JPanel {
 			} catch (Exception e) {
 				Termdle.boardChars[Termdle.guessCount][i] = "";
 			}
+			Termdle.panels[Termdle.guessCount][i].drawBox();
 		}
-
-		this.repaint();
 	}
 
 
@@ -251,11 +245,6 @@ class Key extends JPanel {
 		return new Dimension(30,30);
 	}
 	
-	public void paintComponent(Graphics g) {
-		super.paintComponent(g);
-		drawBox();
-	}
-
 	public void drawBox() {
 		setBackground(Termdle.keyboardColors.get(x.getText().toCharArray()[0]));
 		repaint();
