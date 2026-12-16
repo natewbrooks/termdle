@@ -126,8 +126,6 @@ public class UserInterface {
 
 class Panel extends JPanel {
 	JLabel x = new JLabel("");
-	Color color = Termdle.backgroundColor;
-	double fill = 1; // how much of the box is colored in, 0 to 1
 
 	public Panel() {
 		setBackground(Termdle.backgroundColor);
@@ -151,8 +149,7 @@ class Panel extends JPanel {
 		for(int j = 0; j < Termdle.numRows; j++) {
 			for(int i = 0; i < 5; i++) {
 				if(Termdle.panels[j][i] == this) {
-					color = Termdle.boardColors[j][i];
-					fill = 1;
+					setBackground(Termdle.boardColors[j][i]);
 					x.setText(Termdle.boardChars[j][i]);
 				}
 			}
@@ -160,31 +157,18 @@ class Panel extends JPanel {
 		repaint();
 	}
 	
-	public void paintComponent(Graphics g) {
-		super.paintComponent(g);
-		g.setColor(color);
-		g.fillRect(0, 0, (int) (getWidth()*fill), getHeight());
-	}
+	// reveal a row's colors one box at a time
+	public void revealRow(int row) {
+		Termdle.panels[row][0].drawBox();
 
-	// color in a row from left to right, one box after another
-	public void fillRow(int row) {
-		Panel[] boxes = Termdle.panels[row];
-		for(int i = 0; i < 5; i++) {
-			boxes[i].drawBox();
-			boxes[i].fill = 0;
-		}
-
-		long start = System.currentTimeMillis();
-		Timer timer = new Timer(15, null);
+		Timer timer = new Timer(300, null);
 		timer.addActionListener(new ActionListener() {
+			int i = 1;
+
 			public void actionPerformed(ActionEvent e) {
-				// 200ms per box
-				double filled = (System.currentTimeMillis()-start)/200.0;
-				for(int i = 0; i < 5; i++) {
-					boxes[i].fill = Math.max(0, Math.min(1, filled-i));
-					boxes[i].repaint();
-				}
-				if(filled >= 5) {
+				Termdle.panels[row][i].drawBox();
+				i++;
+				if(i == 5) {
 					timer.stop();
 				}
 			}
@@ -234,7 +218,7 @@ class Panel extends JPanel {
 			}
 		}
 
-		fillRow(row);
+		revealRow(row);
 	}
 
 	public void Type() {
