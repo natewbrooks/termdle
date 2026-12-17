@@ -1,6 +1,6 @@
 # Termdle
 
-A Wordle clone in Java Swing. Play it in the browser: https://natewbrooks.github.io/termdle/
+A Wordle clone in Java Swing. Play it in the browser: https://natewbrooks.com/termdle/
 
 ## Run
 
