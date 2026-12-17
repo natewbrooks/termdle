@@ -76,7 +76,6 @@ public class UserInterface {
 		JPanel text = new JPanel();
 		text.setBackground(Termdle.backgroundColor);
 
-		// centers the streak between the title and the board
 		JPanel x = new JPanel(new GridBagLayout());
 		x.setBackground(Termdle.backgroundColor);
 
@@ -93,14 +92,17 @@ public class UserInterface {
 		GridBagConstraints cons = new GridBagConstraints();
  		cons.gridx = 5;
 		cons.gridy = 0;
+		cons.insets = new Insets(26,0,0,0); // keeps the title close to the streak
 
 		frame.add(text, cons);
 		cons.gridx = 5;
 		cons.gridy = 1;
-		cons.ipady= 60;
-
+		cons.insets = new Insets(0,0,26,0);
+		cons.ipady= 8;
 
 		frame.add(x, cons);
+		cons.insets = new Insets(0,0,0,0);
+		cons.ipady= 60;
 		cons.gridx = 5;
 		cons.gridy = 2;
 
